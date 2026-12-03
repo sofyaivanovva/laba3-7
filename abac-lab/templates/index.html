@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ session.csrf_token }}">
+<title>Городские заявки — ABAC</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body><main>
+<header class="section-heading"><div><h1>Городские заявки</h1><p>Доступ по роли, виду работ, району и статусу.</p></div>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><button class="secondary" type="submit">Выйти</button></form></header>
+<section aria-labelledby="profile-title"><h2 id="profile-title">{{ g.user.display_name }}</h2>
+<p><strong>Роль:</strong> {{ g.user.role_label }} · <strong>Вид работ:</strong> {{ work_types.get(g.user.work_type, 'Любой') }} · <strong>Район:</strong> {{ districts.get(g.user.district, 'Все районы') }}</p>
+<p>Список и действия определяются текущими правилами в базе данных. После изменения атрибутов или правил обнови страницу.</p>
+</section>
+<p>Заявки из первого приложения поступают автоматически через очередь. В номере указана исходная заявка.</p>
+<p id="message" role="status" aria-live="polite"></p>
+<section aria-labelledby="list-title"><div class="section-heading"><h2 id="list-title">Доступные заявки <span id="count"></span></h2><button id="refresh" class="secondary" type="button">Обновить</button></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">№</th><th scope="col">Название</th><th scope="col">Вид работ</th><th scope="col">Район</th><th scope="col">Статус</th><th scope="col">Действие</th></tr></thead><tbody id="requests"></tbody></table></div>
+<p id="empty" hidden>Нет заявок, доступных по твоим атрибутам.</p>
+</section>
+</main><script id="labels" type="application/json">{{ {'workTypes': work_types, 'districts': districts, 'statuses': statuses} | tojson }}</script>
+</body></html>

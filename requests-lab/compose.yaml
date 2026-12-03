@@ -1,0 +1,142 @@
+name: ssrpo-requests-lab
+
+services:
+  db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin-password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./.secrets/admin-password:/run/secrets/admin-password:ro
+      - ./.secrets/db-password:/run/secrets/db-password:ro
+      - ./infra/db-init.sh:/docker-entrypoint-initdb.d/01-app-user.sh:ro
+      - ./infra/db-user.sql:/bootstrap/db-user.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  vault:
+    image: hashicorp/vault:1.21.0
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      # Dev-баннер содержит root-токен. Ошибки остаются в stderr, баннер не выводится.
+      - 'export VAULT_DEV_ROOT_TOKEN_ID="$$(cat /run/secrets/vault-root-token)"; exec vault server -dev -dev-listen-address=0.0.0.0:8200 > /dev/null'
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    volumes:
+      - ./.secrets/vault-root-token:/run/secrets/vault-root-token:ro
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  vault-init:
+    image: hashicorp/vault:1.21.0
+    entrypoint: ["/bin/sh", "/bootstrap/vault-init.sh"]
+    environment:
+      VAULT_ADDR: http://vault:8200
+    depends_on:
+      vault:
+        condition: service_healthy
+    volumes:
+      - ./infra/vault-init.sh:/bootstrap/vault-init.sh:ro
+      - ./infra/app-policy.hcl:/bootstrap/app-policy.hcl:ro
+      - ./.secrets/vault-root-token:/run/secrets/vault-root-token:ro
+      - ./.secrets/db-password:/run/secrets/db-password:ro
+      - vault-token:/runtime
+
+  migrate:
+    image: redgate/flyway:11.20.2-alpine
+    platform: linux/amd64
+    entrypoint: ["/bin/sh", "/bootstrap/migrate.sh"]
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/requests
+      FLYWAY_USER: requests
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CONNECT_RETRIES: "20"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./infra/migrate.sh:/bootstrap/migrate.sh:ro
+      - ./migrations:/flyway/sql:ro
+      - ./.secrets/db-password:/run/secrets/db-password:ro
+
+  publisher:
+    build: .
+    image: ssrpo-requests-lab-app:latest
+    command: ["python", "publisher.py"]
+    restart: unless-stopped
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /run/vault/app-token
+      DB_HOST: db
+      DB_NAME: requests
+      RABBITMQ_HOST: requests-broker
+      RABBITMQ_USER: events
+      RABBITMQ_PASSWORD: local-events-demo
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      vault-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - vault-token:/run/vault:ro
+    networks:
+      - default
+      - events
+
+  rabbitmq:
+    image: rabbitmq:4.2-alpine
+    hostname: requests-broker
+    environment:
+      RABBITMQ_DEFAULT_USER: events
+      RABBITMQ_DEFAULT_PASS: local-events-demo
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    networks:
+      events:
+        aliases:
+          - requests-broker
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:5001:5000"
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /run/vault/app-token
+      DB_HOST: db
+      DB_NAME: requests
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      vault-init:
+        condition: service_completed_successfully
+    volumes:
+      - vault-token:/run/vault:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  pgdata:
+  vault-token:
+  rabbitdata:
+
+networks:
+  events:
+    name: ssrpo-events
+    external: true

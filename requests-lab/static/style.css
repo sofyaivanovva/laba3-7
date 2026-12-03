@@ -1,0 +1,25 @@
+:root {font-family: system-ui, sans-serif; color: #202a35; background: #f3f5f7; line-height: 1.5;}
+* {box-sizing: border-box;}
+body {margin: 0;}
+main {max-width: 1060px; margin: 36px auto; padding: 0 20px;}
+h1 {font-size: 30px; margin-bottom: 6px;}
+header p {color: #536270; margin-top: 0;}
+h2 {font-size: 20px; margin: 0 0 18px;}
+section {background: white; border: 1px solid #dbe1e7; border-radius: 10px; padding: 24px; margin-top: 24px;}
+label {display: grid; gap: 6px; font-size: 14px; font-weight: 600;}
+input, select, button {font: inherit; min-height: 44px; border-radius: 6px;}
+input, select {width: 100%; border: 1px solid #aab6c2; background: white; color: inherit; padding: 9px 12px;}
+.form-row {display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0;}
+button {background: #255f8c; color: white; border: 1px solid #255f8c; padding: 9px 16px; cursor: pointer;}
+button.secondary {background: white; color: #255f8c;}
+button:disabled {opacity: .6; cursor: wait;}
+:focus-visible {outline: 3px solid #e0a524; outline-offset: 3px;}
+.section-heading {display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px;}
+.section-heading h2 {margin: 0;}
+.table-wrap {overflow-x: auto;}
+table {border-collapse: collapse; width: 100%; font-size: 14px;}
+th, td {text-align: left; padding: 12px 10px; border-bottom: 1px solid #dbe1e7; vertical-align: top;}
+td:nth-child(2) {overflow-wrap: anywhere; min-width: 150px;}
+td button {white-space: nowrap; font-size: 13px;}
+#message {min-height: 24px; color: #255f8c;}
+@media (max-width: 600px) {main {margin-top: 18px;} section {padding: 16px;} .form-row {grid-template-columns: 1fr;}}

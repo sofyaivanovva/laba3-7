@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Учёт заявок</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<main>
+  <header><h1>Учёт заявок</h1><p>Заявки на сантехнические и электрические работы по районам города.</p></header>
+  <section aria-labelledby="new-title">
+    <h2 id="new-title">Новая заявка</h2>
+    <form id="request-form">
+      <label>Что нужно сделать<input name="title" required maxlength="120" placeholder="Например, заменить розетку"></label>
+      <div class="form-row">
+        <label>Вид работ<select name="work_type">{% for key, title in work_types.items() %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></label>
+        <label>Район<select name="district">{% for key, title in districts.items() %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></label>
+      </div>
+      <button type="submit">Создать заявку</button>
+    </form>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+  <section aria-labelledby="list-title">
+    <div class="section-heading"><h2 id="list-title">Заявки</h2><button id="refresh" class="secondary" type="button">Обновить</button></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">№</th><th scope="col">Название</th><th scope="col">Вид работ</th><th scope="col">Район</th><th scope="col">Статус</th><th scope="col">Действие</th></tr></thead><tbody id="requests"></tbody></table></div>
+    <p id="empty" hidden>Заявок пока нет. Создай первую через форму выше.</p>
+  </section>
+</main>
+<script id="labels" type="application/json">{{ {'workTypes': work_types, 'districts': districts, 'statuses': statuses} | tojson }}</script>
+</body>
+</html>

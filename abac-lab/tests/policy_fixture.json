@@ -1,0 +1,215 @@
+[
+  {
+    "name": "manager_view",
+    "action": "view",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "manager"
+        }
+      },
+      {
+        "left": {
+          "subject": "work_type"
+        },
+        "op": "eq",
+        "right": {
+          "object": "work_type"
+        }
+      }
+    ]
+  },
+  {
+    "name": "worker_view",
+    "action": "view",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "worker"
+        }
+      },
+      {
+        "left": {
+          "subject": "work_type"
+        },
+        "op": "eq",
+        "right": {
+          "object": "work_type"
+        }
+      },
+      {
+        "left": {
+          "subject": "district"
+        },
+        "op": "eq",
+        "right": {
+          "object": "district"
+        }
+      }
+    ]
+  },
+  {
+    "name": "worker_in_progress",
+    "action": "in_progress",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "worker"
+        }
+      },
+      {
+        "left": {
+          "subject": "work_type"
+        },
+        "op": "eq",
+        "right": {
+          "object": "work_type"
+        }
+      },
+      {
+        "left": {
+          "subject": "district"
+        },
+        "op": "eq",
+        "right": {
+          "object": "district"
+        }
+      },
+      {
+        "left": {
+          "object": "status"
+        },
+        "op": "eq",
+        "right": {
+          "value": "created"
+        }
+      }
+    ]
+  },
+  {
+    "name": "worker_completed",
+    "action": "completed",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "worker"
+        }
+      },
+      {
+        "left": {
+          "subject": "work_type"
+        },
+        "op": "eq",
+        "right": {
+          "object": "work_type"
+        }
+      },
+      {
+        "left": {
+          "subject": "district"
+        },
+        "op": "eq",
+        "right": {
+          "object": "district"
+        }
+      },
+      {
+        "left": {
+          "object": "status"
+        },
+        "op": "eq",
+        "right": {
+          "value": "in_progress"
+        }
+      }
+    ]
+  },
+  {
+    "name": "inspector_view",
+    "action": "view",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "inspector"
+        }
+      },
+      {
+        "left": {
+          "subject": "district"
+        },
+        "op": "eq",
+        "right": {
+          "object": "district"
+        }
+      },
+      {
+        "left": {
+          "object": "status"
+        },
+        "op": "eq",
+        "right": {
+          "value": "completed"
+        }
+      }
+    ]
+  },
+  {
+    "name": "inspector_confirmed",
+    "action": "confirmed",
+    "enabled": true,
+    "conditions": [
+      {
+        "left": {
+          "subject": "role"
+        },
+        "op": "eq",
+        "right": {
+          "value": "inspector"
+        }
+      },
+      {
+        "left": {
+          "subject": "district"
+        },
+        "op": "eq",
+        "right": {
+          "object": "district"
+        }
+      },
+      {
+        "left": {
+          "object": "status"
+        },
+        "op": "eq",
+        "right": {
+          "value": "completed"
+        }
+      }
+    ]
+  }
+]

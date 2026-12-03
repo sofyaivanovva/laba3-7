@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вход — Городские заявки</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="login-main">
+<header><h1>Городские заявки</h1><p>Задание №7 · Атрибутная модель доступа</p></header>
+<section><h2>Вход в систему</h2>
+<form method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+<label>Логин<input name="username" required maxlength="60" autocomplete="username"></label>
+<label>Пароль<input type="password" name="password" required maxlength="200" autocomplete="current-password"></label>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<button type="submit">Войти</button>
+</form>
+</section>
+<section><h2>Учебные учётные записи</h2><p>Общий демонстрационный пароль: <code>demo12345</code></p>
+<ul><li><code>manager_plumbing</code> — руководитель сантехников</li><li><code>manager_electrical</code> — руководитель электриков</li><li><code>worker_plumbing_central</code> — сантехник, Центральный район</li><li><code>worker_plumbing_north</code> — сантехник, Северный район</li><li><code>worker_electrical_central</code> — электрик, Центральный район</li><li><code>inspector_central</code> — проверяющий, Центральный район</li><li><code>inspector_north</code> — проверяющий, Северный район</li></ul>
+<p>Это локальный стенд. Полный список записей и сценарий проверки находятся в README.md.</p></section>
+</main></body></html>
